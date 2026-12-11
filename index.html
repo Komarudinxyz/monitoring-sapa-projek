@@ -101,7 +101,10 @@ function render(){
  scopeRows(DATA.H.filter(r=>r[1]==month),store).forEach(r=>{const d=hm[r[2]]=hm[r[2]]||[0,0,0];d[0]+=r[3];d[1]+=r[4];d[2]+=r[5]});
  h+='<section><h2>OTD per Jam</h2>'+table(['Jam','Ontime','Late','Total','%OD'],
   Object.keys(hm).sort((x,y)=>x-y).map(k=>`<tr><td>${String(k).padStart(2,'0')}:00</td><td>${fmt(hm[k][1])}</td><td>${fmt(hm[k][2])}</td><td>${fmt(hm[k][0])}</td><td>${pct(hm[k][1],hm[k][2])}</td></tr>`))+'</section>';
- // NIK
+ // NIK + nama karyawan (data karyawan DAKAR AM AYF, dicocokkan per NIK
+ // tanpa leading zero; NIK yang tidak ketemu tampil "—")
+ const NAMES={"11031253":"SITI SOPIAH NURAENI","11100747":"AHMAD SURURI","14085060":"SIFA ADITYA RAHMAN","18101167":"EGI ACHMAD FAUZI","19041004":"RAHMAT DARMAWAN","19063458":"TRI RAHAYU HAMDALAH","21092113":"MUHAMAD FAZRI","22014015":"ELA MUNICA","23043579":"ARI FIKRI","23045046":"ANI PUSPITASARI","23071969":"DIMAS ARDIYANTO","23092151":"FACHMI ISLAMI","23097209":"IROH ROHAETI","24010831":"SITI NURLELA","24056551":"MUHAMAD ISHAQ AL FATTH","24066003":"ALIF RIDWAN","24066005":"SINTIA","24066027":"RUHIJAT","24087801":"WINARSIH","24120075":"AMANDA PUTRI","25011068":"MUHAMAD SAHROMI","25012556":"ROSNI","25044854":"DIKA MAULANA YUSUP","25044881":"DIMAS AUREL SYAPUTRA","25071223":"FIRMANSYAH","25081334":"SUHERDI","25113868":"MOHAMAD ANDREAN","25123354":"ANDI YANA","25123370":"M GILANG RAMADHAN","26086528":"RIRIN RISNAWATI","26090857":"RANDI ADITYA","26090858":"AJMAL ROFIAN","26103870":"SITI AZIZAH","26112887":"AHMAD MUHTAROM MUPTI","26114101":"MOHAMAD NAJRIL ILHAM"};
+ const namaNik=nik=>NAMES[String(nik).replace(/^0+/,'')||'0']||'—';
  function nikSection(kind,title,cols,fn){
   const rows=scopeRows(DATA.N.filter(r=>r[1]==month&&r[2]==kind),store);
   // gabung per NIK bila Area Projek
@@ -110,10 +113,10 @@ function render(){
   const list=Object.entries(m).map(([nik,x])=>({nik,...x,avg:x.w?x.vals.reduce((s,v)=>s+v,0)/x.w:null}))
    .sort((p,q)=>(q.avg||0)-(p.avg||0));
   return `<section><h2>${title}</h2>`+table(cols,list.map(x=>kind=='pengiriman'
-   ?`<tr><td>${x.nik}</td><td>${fmt(x.ship)}</td><td>${fmt(x.ot)}</td><td>${fmt(x.late)}</td><td>${pct(x.ot,x.late)}</td><td>${fmt1(x.avg)}</td></tr>`
-   :`<tr><td>${x.nik}</td><td>${fmt(x.ship)}</td><td>${fmt1(x.avg)}</td></tr>`))+'</section>';}
- h+=nikSection('penyiapan','Penyiapan per NIK',['NIK','Shipment','Penyiapan'],r=>r[8]);
- h+=nikSection('pengiriman','Pengiriman per NIK',['NIK','Shipment','Ontime','Late','%OD','Pengiriman'],r=>r[7]);
+   ?`<tr><td>${x.nik}</td><td>${namaNik(x.nik)}</td><td>${fmt(x.ship)}</td><td>${fmt(x.ot)}</td><td>${fmt(x.late)}</td><td>${pct(x.ot,x.late)}</td><td>${fmt1(x.avg)}</td></tr>`
+   :`<tr><td>${x.nik}</td><td>${namaNik(x.nik)}</td><td>${fmt(x.ship)}</td><td>${fmt1(x.avg)}</td></tr>`))+'</section>';}
+ h+=nikSection('penyiapan','Penyiapan per NIK',['NIK','Nama','Shipment','Penyiapan'],r=>r[8]);
+ h+=nikSection('pengiriman','Pengiriman per NIK',['NIK','Nama','Shipment','Ontime','Late','%OD','Pengiriman'],r=>r[7]);
  // IKT
  const iktRows=MONTHS.map((m,i)=>{const rows=scopeRows(DATA.I.filter(r=>r[1]==i),store);
   if(!rows.length)return `<tr class="${i==month?'sel':''}"><td>${SHORT[i]} 2026</td><td>Belum ada data</td></tr>`;
